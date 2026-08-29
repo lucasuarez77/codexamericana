@@ -443,7 +443,7 @@ const files = [
         source: "The Collection of David & Nancy Hardy",
         image: "./assets/jerry-armstrong-allende.jpg"
     },
-    {,
+    {
         name: "“Athena”",
         tags: ["athena rtx", "silent zone"],
         link: "./assets/jerry-armstrong-athena.jpg",
