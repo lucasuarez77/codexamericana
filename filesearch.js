@@ -218,7 +218,7 @@ const files = [
     {
         name: "Operation Sand Patch",
         tags: ["silent zone", "radiation"],
-        links: "./assets/operation-sandpatch.png",
+        link: "./assets/operation-sandpatch.png",
         author: "Guillermo Asunsolo",
         year: "1966",
         location: "Mapimí, Durango",
@@ -445,7 +445,7 @@ const files = [
     },
     {
         name: "“Athena”",
-        tags: ["athena rtx", "silent zone"],
+        tags: ["athena rtv", "silent zone"],
         link: "./assets/jerry-armstrong-athena.jpg",
         author: "Jerry Armstrong",
         location: "Mapimí, Durango",
@@ -453,7 +453,7 @@ const files = [
         year: "1945-07-25",
         description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 25, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
         source: "The Falling Rocks Collection",
-        image: "./assets/jerry-armstrong-athen.jpg"
+        image: "./assets/jerry-armstrong-athena.jpg"
     },
     {
         name: "“Snohomish”",
@@ -477,7 +477,7 @@ const files = [
         year: "1945-07-21",
         description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 21, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
         source: "The Rahr-West Art Museum",
-        image: "./assets/jerry-armstrong-snohomish.jpg"
+        image: "./assets/jerry-armstrong-manitowoc.jpg"
     },
     {
         name: "“Chicxulub”",
