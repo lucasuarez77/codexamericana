@@ -398,9 +398,9 @@ const files = [
     {
         name: "Sputnik IV Impact Site 01",
         tags: ["sputnik iv", "moonwatch"],
-        link: "./assets/placeholder.png",
-        author: "Warren C. Wetmore",
-        location: "",
+        link: "./assets/MAS_Halbach_147_Sep_1962.jpg",
+        author: "Ed Halbach, Chief Moonwatcher",
+        location: "Manitowoc, Wisconsin",
         locationTag: "Manitowoc",
         year: "1962-09-05",
         description: "Hole left in the street after fragment was removed. Pen for scale. MAS photo by Ed Halbach.",
