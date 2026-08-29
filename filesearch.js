@@ -333,7 +333,7 @@ const files = [
         year: "1962-09-07",
         description: "U.S. Air Force report documenting the discovery of Trinite glass at a suspected UFO crash site in Snohomish, Washington.",
         source: "Record Group 345, Item #113 of the United States Air Force Headquarters",
-        image: "./assets/placeholder.png",
+        image: "./assets/placeholder.png"
     },
     {
         name: "“Possible Remnant of Soviet Sputnik Found at Manitowoc”",
@@ -431,6 +431,66 @@ const files = [
         source: "Aviation Week & Space Technology",
         image: "./assets/placeholder.png"
     },
+    {
+        name: "“Allende”",
+        tags: ["allende meteorite"],
+        link: "./assets/jerry-armstrong-allende.jpg",
+        author: "Jerry Armstrong",
+        location: "Bolsón de Mapimí",
+        locationTag: "Mapimí",
+        year: "1945-07-19",
+        description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 19, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
+        source: "The Collection of David & Nancy Hardy",
+        image: "./assets/jerry-armstrong-allende.jpg"
+    },
+    {,
+        name: "“Athena”",
+        tags: ["athena rtx", "silent zone"],
+        link: "./assets/jerry-armstrong-athena.jpg",
+        author: "Jerry Armstrong",
+        location: "Mapimí, Durango",
+        locationTag: "Mapimí",
+        year: "1945-07-25",
+        description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 25, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
+        source: "The Falling Rocks Collection",
+        image: "./assets/jerry-armstrong-athen.jpg"
+    },
+    {
+        name: "“Snohomish”",
+        tags: ["project blue book"],
+        link: "./assets/jerry-armstrong-snohomish.jpg",
+        author: "Jerry Armstrong",
+        location: "Snohomish, Washington",
+        locationTag: "Snohomish",
+        year: "1945-07-23",
+        description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 23, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
+        source: "Burkhead Art Center",
+        image: "./assets/jerry-armstrong-snohomish.jpg"
+    },
+    {
+        name: "“Manitowoc”",
+        tags: ["sputnik iv"],
+        link: "./assets/jerry-armstrong-manitowoc.jpg",
+        author: "Jerry Armstrong",
+        location: "Manitowoc, Wisconsin",
+        locationTag: "Manitowoc",
+        year: "1945-07-21",
+        description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 21, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
+        source: "The Rahr-West Art Museum",
+        image: "./assets/jerry-armstrong-snohomish.jpg"
+    },
+    {
+        name: "“Chicxulub”",
+        tags: ["chicxulub crater"],
+        link: "./assets/jerry-armstrong-chicxulub.jpg",
+        author: "Jerry Armstrong",
+        location: "Bay of Campeche, Mexico",
+        locationTag: "Campeche",
+        year: "1945-07-17",
+        description: "Painting created by Socorro, New Mexico-based artist Jerry Armstrong on July 17, 1945 as part of his “Falling Rocks” collection. The series was reportedly inspired by a number of recurring nightmares he had in which the sky “opened up and the heavens [fell] through.”",
+        source: "Pemex Km 4.5 Complex",
+        image: "./assets/jerry-armstrong-chicxulub.jpg"
+    },      
 ];
 
 let curFiles = files;
