@@ -5,6 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="./bookstyle.css">
+  <link rel="stylesheet" href="./filesearch.css">
   <link rel="icon" type="image/x-icon" href="./assets/placeholder.png">
   <script src="./book.js" defer></script>
   <script src="https://kit.fontawesome.com/71508fdbce.js" crossorigin="anonymous"></script>
@@ -12,140 +13,140 @@
 </head>
 
 <body>
-    <div id="main-column">
-        <header style="background-color: black">
-            <h1>Codex Americana</h1>
-            <nav>
-                <a href="">about</a> |
-                <a href="./">home</a> |
-                <a href="./codex">codex</a> |
-                <a href="">documents</a> |
-                <a href="./filesearch">search</a> |
-                <a href="">contact</a>
-            </nav>
-        </header>
-        <div id="searchbar">search: <input type="text" id="searchfield" />
-            <br />
-            <div id="selected-tags"></div>
-        </div>
-        <main>
+  <div id="main-column">
+    <header>
+      <h1>Codex Americana</h1>
+      <nav>
+        <a href="">about</a> |
+        <a href="./">home</a> |
+        <a href="./codex">codex</a> |
+        <a href="">documents</a> |
+        <a href="./filesearch">search</a> |
+        <a href="">contact</a>
+      </nav>
+    </header>
 
-  <!-- Previous Button -->
-  <button id="prev-btn">
-    <i class="fas fa-arrow-circle-left"></i>
-  </button>
+    <main id="codex-main">
+      <div id="book-container">
+        <!-- Previous Button -->
+        <button id="prev-btn" type="button" aria-label="Previous page">
+          <i class="fas fa-arrow-circle-left"></i>
+        </button>
 
-  <!-- Book -->
-  <div id="book" class="book">
-    <!-- Page 1 -->
-    <div id="p1" class="paper">
-      <div class="front">
-        <div id="f1" class="front-content">
-        <img src="./pages/codex-01.png">
+        <!-- Book -->
+        <div id="book" class="book">
+          <!-- Page 1 -->
+          <div id="p1" class="paper">
+            <div class="front">
+              <div id="f1" class="front-content">
+                <img src="./pages/codex-01.png" alt="Page 1">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b1" class="back-content">
+                <img src="./pages/codex-02.png" alt="Page 2">
+              </div>
+            </div>
+          </div>
+          <!-- Page 2 -->
+          <div id="p2" class="paper">
+            <div class="front">
+              <div id="f2" class="front-content">
+                <img src="./pages/codex-03.png" alt="Page 3">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b2" class="back-content">
+                <img src="./pages/codex-04.png" alt="Page 4">
+              </div>
+            </div>
+          </div>
+          <!-- Page 3 -->
+          <div id="p3" class="paper">
+            <div class="front">
+              <div id="f3" class="front-content">
+                <img src="./pages/codex-05.png" alt="Page 5">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b3" class="back-content">
+                <img src="./pages/codex-06.png" alt="Page 6">
+              </div>
+            </div>
+          </div>
+          <!-- Page 4 -->
+          <div id="p4" class="paper">
+            <div class="front">
+              <div id="f4" class="front-content">
+                <img src="./pages/codex-07.png" alt="Page 7">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b4" class="back-content">
+                <img src="./pages/codex-08.png" alt="Page 8">
+              </div>
+            </div>
+          </div>
+          <!-- Page 5 -->
+          <div id="p5" class="paper">
+            <div class="front">
+              <div id="f5" class="front-content">
+                <img src="./pages/codex-09.png" alt="Page 9">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b5" class="back-content">
+                <img src="./pages/codex-10.png" alt="Page 10">
+              </div>
+            </div>
+          </div>
+          <!-- Page 6 -->
+          <div id="p6" class="paper">
+            <div class="front">
+              <div id="f6" class="front-content">
+                <img src="./pages/codex-11.png" alt="Page 11">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b6" class="back-content">
+                <img src="./pages/codex-12.png" alt="Page 12">
+              </div>
+            </div>
+          </div>
+          <!-- Page 7 -->
+          <div id="p7" class="paper">
+            <div class="front">
+              <div id="f7" class="front-content">
+                <img src="./pages/codex-13.png" alt="Page 13">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b7" class="back-content">
+                <img src="./pages/codex-14.png" alt="Page 14">
+              </div>
+            </div>
+          </div>
+          <!-- Page 8 -->
+          <div id="p8" class="paper">
+            <div class="front">
+              <div id="f8" class="front-content">
+                <img src="./pages/codex-15.png" alt="Page 15">
+              </div>
+            </div>
+            <div class="back">
+              <div id="b8" class="back-content">
+                <img src="./pages/codex-16.png" alt="Page 16">
+              </div>
+            </div>
+          </div>
         </div>
+
+        <!-- Next Button -->
+        <button id="next-btn" type="button" aria-label="Next page">
+          <i class="fas fa-arrow-circle-right"></i>
+        </button>
       </div>
-      <div class="back">
-         <div id="b1" class="back-content">
-          <img src="./pages/codex-02.png">
-         </div>
-      </div>
-    </div>
-    <!-- Page 2 -->
-    <div id="p2" class="paper">
-      <div class="front">
-        <div id="f2" class="front-content">
-          <img src="./pages/codex-03.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b2" class="back-content">
-          <img src="./pages/codex-04.png">
-         </div>
-      </div>
-    </div>
-    <!-- Page 3 -->
-    <div id="p3" class="paper">
-      <div class="front">
-        <div id="f3" class="front-content">
-          <img src="./pages/codex-05.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b3" class="back-content">
-          <img src="./pages/codex-06.png">
-         </div>
-      </div>
-    </div>
-    <!-- Page 4 -->
-    <div id="p4" class="paper">
-      <div class="front">
-        <div id="f4" class="front-content">
-          <img src="./pages/codex-07.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b4" class="back-content">
-          <img src="./pages/codex-08.png">
-         </div>
-      </div>
-    </div>
-      <!-- Page 5 -->
-    <div id="p5" class="paper">
-      <div class="front">
-        <div id="f5" class="front-content">
-          <img src="./pages/codex-09.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b5" class="back-content">
-          <img src="./pages/codex-10.png">
-         </div>
-      </div>
-    </div>
-      <!-- Page 6 -->
-    <div id="p6" class="paper">
-      <div class="front">
-        <div id="f6" class="front-content">
-          <img src="./pages/codex-11.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b6" class="back-content">
-          <img src="./pages/codex-12.png">
-         </div>
-      </div>
-    </div>
-      <!-- Page 7 -->
-    <div id="p7" class="paper">
-      <div class="front">
-        <div id="f7" class="front-content">
-          <img src="./pages/codex-13.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b7" class="back-content">
-          <img src="./pages/codex-14.png">
-         </div>
-      </div>
-    </div>
-      <!-- Page 8 -->
-    <div id="p8" class="paper">
-      <div class="front">
-        <div id="f8" class="front-content">
-          <img src="./pages/codex-15.png">
-        </div>
-      </div>
-      <div class="back">
-         <div id="b8" class="back-content">
-          <img src="./pages/codex-16.png">
-         </div>
-      </div>
-    </div>
+    </main>
   </div>
-
-  <!-- Next Button -->
-  <button id="next-btn">
-    <i class="fas fa-arrow-circle-right"></i>
-  </button>
 </body>
 </html>

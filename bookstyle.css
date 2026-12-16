@@ -1,27 +1,56 @@
+/* Base reset */
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
+/* Override filesearch.css layout for Codex page */
 body {
-  height: 100vh;
+  background-color: #ffffff;
+  color: #000000;
+  margin: 10px 0;
+  padding: 0;
+}
+
+#main-column {
+  background-color: #ffffff;
+  width: 72vw;
+  max-width: 1100px;
+  min-height: calc(100vh - 20px);
+  overflow: visible;
+}
+
+main#codex-main {
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
-  font-family: sans-serif;
-  background-color: powderblue;
+  width: 100%;
+  background: rgb(36, 139, 136);
+  grid-template-columns: none;
+  padding: 0px 24px 36px 24px;
+}
+
+/* Book viewer container */
+#book-container {
+  width: 100%;
+  min-height: 540px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: visible;
+  gap: 16px;
 }
 
 /* Book */
 .book {
   position: relative;
-  width: 350px;
-  height: 500px;
+  width: 320px;
+  height: 455px;
   perspective: 1800px;
   transform-style: preserve-3d;
   transition: transform 0.6s ease;
+  flex-shrink: 0;
+  z-index: 1;
 }
 
 .paper {
@@ -49,7 +78,7 @@ body {
 
 .front {
   z-index: 2;
-  border-left: 3px solid rgba(0, 0, 0, 0.08);
+  border-left: none;
 }
 
 .back {
@@ -64,41 +93,95 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  background-color: #ffffff;
 }
 
 .front-content img,
 .back-content img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   pointer-events: none;
 }
 
-/* Flip the entire paper around its left spine */
+.front,
+.back,
+.front-content,
+.back-content {
+  background-color: transparent;
+}
+
+/* Page flipping */
 .paper.flipped {
   transform: rotateY(-180deg);
 }
 
-/* Controller buttons */
-button {
+/* Navigation buttons */
+#book-container button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
   border: none;
   background-color: transparent;
   cursor: pointer;
-  margin: 10px;
-  z-index: 100;
-  transition: transform 0.6s ease;
+  pointer-events: auto;
+  z-index: 50;
+  transition: transform 0.6s ease, opacity 0.2s ease;
+  flex-shrink: 0;
+  position: relative;
 }
 
-button:focus {
-  outline: none;
+#book-container button i,
+#book-container button svg {
+  pointer-events: none;
+  font-size: 44px;
+  color: #666666;
+  line-height: 1;
 }
 
-button:hover i {
-  color: #636363;
+#book-container button:hover i,
+#book-container button:hover svg {
+  color: #222222;
 }
 
-i {
-  font-size: 50px;
-  color: gray;
+#book-container button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  #main-column {
+    width: 94vw;
+  }
+
+  .book {
+    width: 260px;
+    height: 370px;
+  }
+}
+
+@media (max-width: 600px) {
+  .book {
+    width: 200px;
+    height: 285px;
+  }
+
+  #book-container {
+    min-height: 360px;
+    gap: 8px;
+  }
+
+  #book-container button {
+    width: 40px;
+    height: 40px;
+  }
+
+  #book-container button i,
+  #book-container button svg {
+    font-size: 30px;
+  }
 }
