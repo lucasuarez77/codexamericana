@@ -9,7 +9,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-
+  overflow: hidden;
   font-family: sans-serif;
   background-color: powderblue;
 }
@@ -19,9 +19,9 @@ body {
   position: relative;
   width: 350px;
   height: 500px;
-  object-fit: fill;
-  display: block;
-  transition: transform 0.5s;
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
 }
 
 .paper {
@@ -30,7 +30,9 @@ body {
   height: 100%;
   top: 0;
   left: 0;
-  perspective: 1500px;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
 .front,
@@ -40,18 +42,19 @@ body {
   height: 100%;
   top: 0;
   left: 0;
-  transform-origin: left;
-  transition: transform 0.5s;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
 }
 
 .front {
-  z-index: 1;
-  backface-visibility: hidden;
-  border-left: 3px solid powderblue;
-} 
+  z-index: 2;
+  border-left: 3px solid rgba(0, 0, 0, 0.08);
+}
 
 .back {
-  z-index: 0;
+  z-index: 1;
+  transform: rotateY(180deg);
 }
 
 .front-content,
@@ -65,19 +68,15 @@ body {
 
 .front-content img,
 .back-content img {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
 }
 
-.back-content {
-  transform: rotateY(180deg)
-}
-
-/* Paper flip effect */
-.flipped .front,
-.flipped .back {
+/* Flip the entire paper around its left spine */
+.paper.flipped {
   transform: rotateY(-180deg);
 }
 
@@ -87,32 +86,19 @@ button {
   background-color: transparent;
   cursor: pointer;
   margin: 10px;
-  transition: transform 0.5s;
-
+  z-index: 100;
+  transition: transform 0.6s ease;
 }
 
 button:focus {
   outline: none;
 }
 
-button:hover i { 
+button:hover i {
   color: #636363;
 }
 
 i {
   font-size: 50px;
   color: gray;
-}
-
-/* Paper stack order */
-#p1 {
-  z-index: 3;
-}
-
-#p2 {
-  z-index: 2;
-}
-
-#p3 {
-  z-index: 1;
 }
