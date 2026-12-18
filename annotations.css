@@ -1,16 +1,19 @@
-/* Independent overlay layer above the 3D book */
-#book-container #annotations-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 60;
-  pointer-events: none;
-  overflow: visible;
+/* Keep bookstyle.css in charge of face geometry & spacing */
+#book .front-content,
+#book .back-content {
+  position: relative;
 }
 
-/* Visible white square hotspots */
-#book-container .annotation-hotspot {
+/* Prevent cropping if your page scans have a different aspect ratio */
+#book .front-content > img,
+#book .back-content > img {
+  width: 100%;
+  height: auto; /* or match bookstyle.css */
+  object-fit: contain;
+}
+
+/* Page-attached white square hotspots */
+#book .annotation-hotspot {
   position: absolute;
   display: block;
   box-sizing: border-box;
@@ -22,24 +25,26 @@
   border: 2px solid #000000;
   border-radius: 0;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) translateZ(1px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   pointer-events: auto;
   cursor: pointer;
   padding: 0;
   margin: 0;
-  z-index: 61;
+  z-index: 5;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-#book-container .annotation-hotspot:hover,
-#book-container .annotation-hotspot:focus-visible {
-  transform: translate(-50%, -50%) scale(1.15);
+#book .annotation-hotspot:hover,
+#book .annotation-hotspot:focus-visible {
+  transform: translate(-50%, -50%) translateZ(1px) scale(1.15);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
 
-/* Pop-up window positioned above the hotspot */
+/* Pop-up window rendered at body level so 3D transforms never clip/skew it */
 .annotation-popup {
   position: fixed;
   display: none;
@@ -50,12 +55,16 @@
   color: #000000;
   border: 1px solid #000000;
   box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.85);
-  z-index: 70;
+  z-index: 9999;
   pointer-events: none;
 }
 
 .annotation-popup.is-visible {
   display: flex;
+}
+
+body.is-page-turning .annotation-popup {
+  display: none;
 }
 
 .annotation-popup-header {

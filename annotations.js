@@ -1,35 +1,51 @@
 (() => {
   const ANNOTATIONS_URL = "./annotations.html";
   const POPUP_GAP = 12;
+  const TOTAL_PAGES = 16;
 
-  // Fallback entries used if annotations.html cannot be fetched (e.g., file:// protocol)
-  const FALLBACK_ENTRIES = [
-    {
-      id: "note-1",
-      x: 50,
-      y: 35,
-      size: 20,
-      imgSrc: "./assets/placeholder.png",
-      imgAlt: "Annotation detail 1",
-      text: "Sample pop-up text beneath the image for hotspot 1."
-    },
-    {
-      id: "note-2",
-      x: 50,
-      y: 65,
-      size: 20,
-      imgSrc: "./assets/placeholder.png",
-      imgAlt: "Annotation detail 2",
-      text: "Sample pop-up text beneath the image for hotspot 2."
+  function getPageContainer(pageNumber) {
+    const clamped = Math.min(TOTAL_PAGES, Math.max(1, pageNumber));
+    const paperIndex = Math.ceil(clamped / 2);
+    const selector = clamped % 2 === 1 ? `#f${paperIndex}` : `#b${paperIndex}`;
+    return document.querySelector(selector);
+  }
+
+  function buildFallbackEntries() {
+    const entries = [];
+    for (let page = 1; page <= TOTAL_PAGES; page++) {
+      entries.push(
+        {
+          page,
+          id: `p${page}-note-1`,
+          x: 35,
+          y: 45,
+          size: 18,
+          imgSrc: "./assets/placeholder.png",
+          imgAlt: `Page ${page} annotation 1`,
+          text: `Fallback annotation 1 for page ${page}.`
+        },
+        {
+          page,
+          id: `p${page}-note-2`,
+          x: 68,
+          y: 62,
+          size: 18,
+          imgSrc: "./assets/placeholder.png",
+          imgAlt: `Page ${page} annotation 2`,
+          text: `Fallback annotation 2 for page ${page}.`
+        }
+      );
     }
-  ];
+    return entries;
+  }
 
-  const bookContainer = document.querySelector("#book-container");
-  if (!bookContainer) return;
+  const book = document.querySelector("#book");
+  if (!book) return;
 
-  const layer = document.createElement("div");
-  layer.id = "annotations-layer";
-  bookContainer.appendChild(layer);
+  // Dedicated container for fixed-position tooltips outside 3D page transforms
+  const popupLayer = document.createElement("div");
+  popupLayer.id = "annotation-popups-layer";
+  document.body.appendChild(popupLayer);
 
   function positionPopupAboveHotspot(hotspot, popup) {
     const hotspotRect = hotspot.getBoundingClientRect();
@@ -45,19 +61,21 @@
     left = Math.max(minLeft, Math.min(left, Math.max(minLeft, maxLeft)));
 
     let top = hotspotRect.top - popupHeight - POPUP_GAP;
-    if (top < 12) {
-      top = 12;
-    }
+    if (top < 12) top = 12;
 
     popup.style.left = `${Math.round(left)}px`;
     popup.style.top = `${Math.round(top)}px`;
   }
 
-  function createAnnotationElements({ id, x, y, size, imgSrc, imgAlt, text }) {
+  function createAnnotationElements({ page, id, x, y, size, imgSrc, imgAlt, text }) {
+    const pageContainer = getPageContainer(page);
+    if (!pageContainer) return null;
+
     const hotspot = document.createElement("button");
     hotspot.type = "button";
     hotspot.className = "annotation-hotspot";
-    hotspot.setAttribute("aria-label", `View annotation ${id}`);
+    hotspot.dataset.page = String(page);
+    hotspot.setAttribute("aria-label", `Page ${page}: View annotation ${id}`);
     hotspot.style.left = `${x}%`;
     hotspot.style.top = `${y}%`;
     hotspot.style.setProperty("--hotspot-size", `${size}px`);
@@ -66,10 +84,11 @@
     popup.className = "annotation-popup";
     popup.setAttribute("role", "tooltip");
     popup.dataset.for = id;
+    popup.dataset.page = String(page);
 
     const header = document.createElement("div");
     header.className = "annotation-popup-header";
-    header.textContent = id;
+    header.textContent = `P.${page} · ${id}`;
 
     const body = document.createElement("div");
     body.className = "annotation-popup-body";
@@ -91,6 +110,7 @@
     popup.appendChild(body);
 
     const showPopup = () => {
+      if (document.body.classList.contains("is-page-turning")) return;
       popup.classList.add("is-visible");
       positionPopupAboveHotspot(hotspot, popup);
     };
@@ -108,10 +128,10 @@
       e.stopPropagation();
     });
 
-    layer.appendChild(hotspot);
-    layer.appendChild(popup);
+    pageContainer.appendChild(hotspot);
+    popupLayer.appendChild(popup);
 
-    return { hotspot, popup };
+    return { hotspot, popup, hidePopup };
   }
 
   function parseEntriesFromHtml(htmlText) {
@@ -122,11 +142,17 @@
     return nodes.map((entry, idx) => {
       const img = entry.querySelector("img");
       const p = entry.querySelector("p");
+      const rawPage = parseInt(entry.dataset.page ?? "", 10);
+      const page = Number.isFinite(rawPage)
+        ? Math.min(TOTAL_PAGES, Math.max(1, rawPage))
+        : Math.floor(idx / 2) + 1;
+
       return {
-        id: entry.dataset.id || `note-${idx + 1}`,
+        page,
+        id: entry.dataset.id || `p${page}-note-${(idx % 2) + 1}`,
         x: parseFloat(entry.dataset.x ?? "50"),
         y: parseFloat(entry.dataset.y ?? "50"),
-        size: parseInt(entry.dataset.size ?? "20", 10),
+        size: parseInt(entry.dataset.size ?? "18", 10),
         imgSrc: img ? img.getAttribute("src") || "" : "",
         imgAlt: img ? img.getAttribute("alt") || "" : "",
         text: p ? p.textContent.trim() : ""
@@ -135,24 +161,26 @@
   }
 
   async function initAnnotations() {
-    let dataList = FALLBACK_ENTRIES;
+    let dataList = buildFallbackEntries();
 
     try {
       const response = await fetch(ANNOTATIONS_URL, { cache: "no-store" });
       if (response.ok) {
         const htmlText = await response.text();
         const parsed = parseEntriesFromHtml(htmlText);
-        if (parsed.length > 0) {
-          dataList = parsed;
-        }
-      } else {
-        console.warn(`Could not load ${ANNOTATIONS_URL} (${response.status}); using fallback hotspots.`);
+        if (parsed.length > 0) dataList = parsed;
       }
     } catch (err) {
-      console.warn(`Fetch for ${ANNOTATIONS_URL} failed (likely file:// protocol); using fallback hotspots.`, err);
+      console.warn(`Fetch for ${ANNOTATIONS_URL} failed; using fallback annotations.`, err);
     }
 
-    const items = dataList.map(createAnnotationElements);
+    const items = dataList.map(createAnnotationElements).filter(Boolean);
+
+    document.addEventListener("codex:flipstate", (e) => {
+      if (e.detail?.isFlipping) {
+        items.forEach((item) => item.hidePopup());
+      }
+    });
 
     const repositionVisible = () => {
       items.forEach(({ hotspot, popup }) => {

@@ -3,14 +3,26 @@ const nextBtn = document.querySelector("#next-btn");
 const book = document.querySelector("#book");
 const papers = Array.from(document.querySelectorAll(".paper"));
 
-let currentLocation = 1; // 1 = closed front cover, 2..8 = open spreads, 9 = closed back
+let currentLocation = 1; // 1 = front cover (p.1), 2..8 = spreads, 9 = back cover (p.16)
 const numOfPapers = papers.length; // 8
 const maxLocation = numOfPapers + 1; // 9
 const flipDuration = 600;
 
+let isFlipping = false;
+let flipTimer = null;
+
+function emitFlipState() {
+  document.body.classList.toggle("is-page-turning", isFlipping);
+  document.dispatchEvent(
+    new CustomEvent("codex:flipstate", {
+      detail: { isFlipping, currentLocation }
+    })
+  );
+}
+
 function updateButtons() {
-  prevBtn.disabled = currentLocation <= 1;
-  nextBtn.disabled = currentLocation >= maxLocation;
+  prevBtn.disabled = isFlipping || currentLocation <= 1;
+  nextBtn.disabled = isFlipping || currentLocation >= maxLocation;
 }
 
 function getButtonOffset() {
@@ -20,7 +32,6 @@ function getButtonOffset() {
 }
 
 function setInitialStackOrder() {
-  // Paper 0 (front cover) on top, Paper 7 at the bottom
   papers.forEach((paper, index) => {
     paper.style.zIndex = numOfPapers - index;
   });
@@ -31,61 +42,78 @@ function positionBook() {
   const offset = getButtonOffset();
 
   if (currentLocation === 1) {
-    // Closed at front cover
     book.style.transform = "translateX(0%)";
     prevBtn.style.transform = "translateX(0px)";
     nextBtn.style.transform = "translateX(0px)";
   } else if (currentLocation === maxLocation) {
-    // All pages flipped to the left stack; shift right so the left-side stack stays centered
     book.style.transform = "translateX(100%)";
     prevBtn.style.transform = `translateX(-${offset}px)`;
     nextBtn.style.transform = `translateX(${offset}px)`;
   } else {
-    // Open in the middle
     book.style.transform = "translateX(50%)";
     prevBtn.style.transform = `translateX(-${offset}px)`;
     nextBtn.style.transform = `translateX(${offset}px)`;
   }
 }
 
-function goNextPage() {
-  if (currentLocation >= maxLocation) return;
+function beginFlip(direction) {
+  if (isFlipping) return;
+  if (direction === "next" && currentLocation >= maxLocation) return;
+  if (direction === "prev" && currentLocation <= 1) return;
 
-  const paperIndex = currentLocation - 1;
-  const targetPaper = papers[paperIndex];
-
-  // Keep turning page above remaining unflipped pages while rotating
-  targetPaper.style.zIndex = numOfPapers + 2;
-  targetPaper.classList.add("flipped");
-
-  currentLocation++;
-  positionBook();
+  isFlipping = true;
+  emitFlipState();
   updateButtons();
 
-  // Place flipped page in ascending order on the left stack (1, 2, 3...)
-  setTimeout(() => {
-    targetPaper.style.zIndex = paperIndex + 1;
-  }, flipDuration / 2);
+  if (direction === "next") {
+    const paperIndex = currentLocation - 1;
+    const targetPaper = papers[paperIndex];
+
+    targetPaper.style.zIndex = numOfPapers + 2;
+    targetPaper.classList.add("flipped");
+
+    currentLocation++;
+    positionBook();
+
+    clearTimeout(flipTimer);
+    setTimeout(() => {
+      targetPaper.style.zIndex = paperIndex + 1;
+    }, flipDuration / 2);
+
+    flipTimer = setTimeout(() => {
+      isFlipping = false;
+      emitFlipState();
+      updateButtons();
+    }, flipDuration);
+  } else {
+    currentLocation--;
+    const paperIndex = currentLocation - 1;
+    const targetPaper = papers[paperIndex];
+
+    targetPaper.style.zIndex = numOfPapers + 2;
+    targetPaper.classList.remove("flipped");
+
+    positionBook();
+
+    clearTimeout(flipTimer);
+    setTimeout(() => {
+      targetPaper.style.zIndex = numOfPapers - paperIndex;
+    }, flipDuration / 2);
+
+    flipTimer = setTimeout(() => {
+      isFlipping = false;
+      emitFlipState();
+      updateButtons();
+    }, flipDuration);
+  }
+}
+
+function goNextPage() {
+  beginFlip("next");
 }
 
 function goPrevPage() {
-  if (currentLocation <= 1) return;
-
-  currentLocation--;
-  const paperIndex = currentLocation - 1;
-  const targetPaper = papers[paperIndex];
-
-  // Bring turning page above the left stack while flipping back to the right
-  targetPaper.style.zIndex = numOfPapers + 2;
-  targetPaper.classList.remove("flipped");
-
-  positionBook();
-  updateButtons();
-
-  // Restore original descending stack order on the right
-  setTimeout(() => {
-    targetPaper.style.zIndex = numOfPapers - paperIndex;
-  }, flipDuration / 2);
+  beginFlip("prev");
 }
 
 prevBtn.addEventListener("click", goPrevPage);
@@ -97,3 +125,4 @@ window.addEventListener("resize", () => {
 
 setInitialStackOrder();
 positionBook();
+emitFlipState();
