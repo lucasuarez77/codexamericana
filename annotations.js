@@ -1,5 +1,6 @@
 (() => {
   const ANNOTATIONS_URL = "./annotations.html";
+  const ARCHIVE_SEARCH_URL = "./filesearch.html";
   const POPUP_GAP = 12;
   const TOTAL_PAGES = 16;
 
@@ -10,7 +11,7 @@
     return document.querySelector(selector);
   }
 
-function extractSearchQueryFromSrc(imgSrc) {
+  function extractSearchQueryFromSrc(imgSrc) {
     if (!imgSrc) return "";
     try {
       const url = new URL(imgSrc, window.location.href);
@@ -22,12 +23,10 @@ function extractSearchQueryFromSrc(imgSrc) {
     }
   }
 
-  function buildArchiveSearchUrl(query) {
+  function goToArchiveSearch(query) {
     const url = new URL(ARCHIVE_SEARCH_URL, window.location.href);
-    if (query) {
-      url.searchParams.set("q", query);
-    }
-    return url.toString();
+    url.searchParams.set("q", query);
+    window.location.assign(url.toString());
   }
 
   function buildFallbackEntries() {
@@ -42,6 +41,7 @@ function extractSearchQueryFromSrc(imgSrc) {
           size: 18,
           imgSrc: "./assets/placeholder.png",
           imgAlt: `Page ${page} annotation 1`,
+          searchQuery: "The Tlatelolco Stele",
           text: `Fallback annotation 1 for page ${page}.`
         },
         {
@@ -52,6 +52,7 @@ function extractSearchQueryFromSrc(imgSrc) {
           size: 18,
           imgSrc: "./assets/placeholder.png",
           imgAlt: `Page ${page} annotation 2`,
+          searchQuery: "21-438-71",
           text: `Fallback annotation 2 for page ${page}.`
         }
       );
@@ -62,7 +63,6 @@ function extractSearchQueryFromSrc(imgSrc) {
   const book = document.querySelector("#book");
   if (!book) return;
 
-  // Dedicated container for fixed-position tooltips outside 3D page transforms
   const popupLayer = document.createElement("div");
   popupLayer.id = "annotation-popups-layer";
   document.body.appendChild(popupLayer);
@@ -87,7 +87,7 @@ function extractSearchQueryFromSrc(imgSrc) {
     popup.style.top = `${Math.round(top)}px`;
   }
 
-  function createAnnotationElements({ page, id, x, y, size, imgSrc, imgAlt, text }) {
+  function createAnnotationElements({ page, id, x, y, size, imgSrc, imgAlt, searchQuery, text }) {
     const pageContainer = getPageContainer(page);
     if (!pageContainer) return null;
 
@@ -95,7 +95,13 @@ function extractSearchQueryFromSrc(imgSrc) {
     hotspot.type = "button";
     hotspot.className = "annotation-hotspot";
     hotspot.dataset.page = String(page);
-    hotspot.setAttribute("aria-label", `Page ${page}: View annotation ${id}`);
+    hotspot.dataset.search = searchQuery || "";
+    hotspot.setAttribute(
+      "aria-label",
+      searchQuery
+        ? `Page ${page}: Search archive for ${searchQuery}`
+        : `Page ${page}: View annotation ${id}`
+    );
     hotspot.style.left = `${x}%`;
     hotspot.style.top = `${y}%`;
     hotspot.style.setProperty("--hotspot-size", `${size}px`);
@@ -146,6 +152,14 @@ function extractSearchQueryFromSrc(imgSrc) {
     hotspot.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
+
+      const query = (hotspot.dataset.search || "").trim();
+      if (!query) {
+        console.warn(`Hotspot "${id}" (page ${page}) has no data-search value.`);
+        return;
+      }
+
+      goToArchiveSearch(query);
     });
 
     pageContainer.appendChild(hotspot);
@@ -166,6 +180,12 @@ function extractSearchQueryFromSrc(imgSrc) {
       const page = Number.isFinite(rawPage)
         ? Math.min(TOTAL_PAGES, Math.max(1, rawPage))
         : Math.floor(idx / 2) + 1;
+      const imgSrc = img ? img.getAttribute("src") || "" : "";
+      const explicitSearch = (
+        entry.getAttribute("data-search") ||
+        entry.dataset.search ||
+        ""
+      ).trim();
 
       return {
         page,
@@ -173,8 +193,9 @@ function extractSearchQueryFromSrc(imgSrc) {
         x: parseFloat(entry.dataset.x ?? "50"),
         y: parseFloat(entry.dataset.y ?? "50"),
         size: parseInt(entry.dataset.size ?? "18", 10),
-        imgSrc: img ? img.getAttribute("src") || "" : "",
+        imgSrc,
         imgAlt: img ? img.getAttribute("alt") || "" : "",
+        searchQuery: explicitSearch || extractSearchQueryFromSrc(imgSrc),
         text: p ? p.textContent.trim() : ""
       };
     });
@@ -189,6 +210,8 @@ function extractSearchQueryFromSrc(imgSrc) {
         const htmlText = await response.text();
         const parsed = parseEntriesFromHtml(htmlText);
         if (parsed.length > 0) dataList = parsed;
+      } else {
+        console.warn(`Failed to load ${ANNOTATIONS_URL}: HTTP ${response.status}`);
       }
     } catch (err) {
       console.warn(`Fetch for ${ANNOTATIONS_URL} failed; using fallback annotations.`, err);

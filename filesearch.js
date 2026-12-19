@@ -765,14 +765,18 @@ locationDrop?.addEventListener("change", (event) => {
   updateResults();
 });
 
-// Hydrate search bar from ?q= when arriving from a codex hotspot
-const initialParams = new URLSearchParams(window.location.search);
-const initialQuery = initialParams.get("q");
-if (initialQuery && searchField) {
-  searchField.value = initialQuery;
+function applyInitialQueryFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get("q");
+  if (!query || !searchField) return;
+
+  searchField.value = query;
   activeFilters = [];
-  if (locationDrop) locationDrop.value = "";
+  if (locationDrop) {
+    locationDrop.value = "";
+  }
 }
 
+applyInitialQueryFromUrl();
 updateSortButtons();
 updateResults();
