@@ -493,7 +493,7 @@ const files = [
     },      
 ];
 
-let curFiles = files;
+let curFiles = [...files];
 
 const resultBox = document.getElementById("search-results");
 const resultCount = document.getElementById("result-count");
@@ -506,369 +506,273 @@ const sortYearAsc = document.getElementById("sort-year-asc");
 const sortYearDesc = document.getElementById("sort-year-desc");
 
 const locationDrop = document.getElementById("loc-filter");
-
 const selectedTags = document.getElementById("selected-tags");
+const tagFilters = document.getElementById("tag-filters");
 
 let activeFilters = [];
-
 let currentSort = "name-asc";
 
 function normalizeText(text) {
-    return text
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
 for (const file of files) {
-    file.searchText = normalizeText(
-        [
-            file.name,
-            file.tags.join(","),
-            file.author,
-            file.description,
-            file.year,
-            file.location,
-            file.locationTag,
-            file.source
-        ].join(" ")
-    );
+  file.searchText = normalizeText(
+    [
+      file.name,
+      file.tags.join(","),
+      file.author,
+      file.description,
+      file.year,
+      file.location,
+      file.locationTag,
+      file.source
+    ].join(" ")
+  );
+}
+
+function syncUrlQuery(query) {
+  const url = new URL(window.location.href);
+  const trimmed = (query || "").trim();
+  if (trimmed) {
+    url.searchParams.set("q", trimmed);
+  } else {
+    url.searchParams.delete("q");
+  }
+  window.history.replaceState({}, "", url.toString());
 }
 
 function updateSortButtons() {
-    sortButtons.forEach(button => button.classList.remove("active"));
-
-    switch (currentSort) {
-        case "name-asc":
-            sortNameAsc.classList.add("active");
-            break;
-        case "name-desc":
-            sortNameDesc.classList.add("active");
-            break;
-        case "year-asc":
-            sortYearAsc.classList.add("active");
-            break;
-        case "year-desc":
-            sortYearDesc.classList.add("active");
-            break;
-        default:
-            break;
-    }
+  sortButtons.forEach((button) => button.classList.remove("active"));
+  const map = {
+    "name-asc": sortNameAsc,
+    "name-desc": sortNameDesc,
+    "year-asc": sortYearAsc,
+    "year-desc": sortYearDesc
+  };
+  map[currentSort]?.classList.add("active");
 }
 
 function updateTagButtons() {
-    for (const tag of allTags) {
-        tagButtons[tag].classList.remove("active");
+  for (const tag of allTags) {
+    tagButtons[tag]?.classList.remove("active");
+  }
+  for (const filter of activeFilters) {
+    if (filter.type === "tag") {
+      tagButtons[filter.value]?.classList.add("active");
     }
+  }
+}
 
-    for (const filter of activeFilters) {
-        if (filter.type === "tag") {
-            tagButtons[filter.value].classList.add("active");
-        }
-    }
+function sortFileList(fileArray, sortKey = currentSort) {
+  const copy = [...fileArray];
+  const desc = sortKey.endsWith("-desc");
+  const type = sortKey.startsWith("year-") ? "year" : "name";
+
+  if (type === "name") {
+    copy.sort((a, b) =>
+      desc ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name)
+    );
+  } else {
+    copy.sort((a, b) => {
+      const aTime = Date.parse(a.year);
+      const bTime = Date.parse(b.year);
+      const aValid = !Number.isNaN(aTime);
+      const bValid = !Number.isNaN(bTime);
+      if (aValid && bValid) return desc ? bTime - aTime : aTime - bTime;
+      if (aValid && !bValid) return -1;
+      if (!aValid && bValid) return 1;
+      return 0;
+    });
+  }
+  return copy;
 }
 
 function renderFiles(fileArray) {
-    resultBox.replaceChildren();
-    for (const file of fileArray) {
-        // make card
-        const curFile = document.createElement('div');
-        curFile.className = "search-file";
+  if (!resultBox) return;
+  resultBox.replaceChildren();
 
-        // fill card with review info
-        curFile.innerHTML =
-            `<img class="search-thumb" src='${file.image}'/>
-            <div>
-                <div class="file-name">
-                    <a href='${file.link}' target="_blank">${file.name}</a>
-                </div>
-                <div class="file-data">
-                    <span class="file-author">${file.author}</span> | <span class="file-loc">${file.location}</span> | <span class="file-age">${file.year}</span>
-                </div>   
-                <div class="file-tags">
-                    ${file.tags.map(tag => `
-                        <span class="file-tag" title="View all ${tag} files">${tag}</span>
-                    `).join("")}
-                </div>
-                <div class="file-desc">
-                    ${file.description}
-                </div>
-                <div class="file-src">
-                    Source: <em>${file.source}</em>
-                </div>
-            </div>`;
+  for (const file of fileArray) {
+    const curFile = document.createElement("div");
+    curFile.className = "search-file";
 
-        // append to search results
-        for (const tag of curFile.querySelectorAll('.file-tag')) {
-            tag.addEventListener('mouseup', function () {
-                searchField.value = '';
-                activeFilters = [{ type: "tag", value: tag.innerHTML }];
-                updateResults();
-            })
-        }
-        // for (const loc of curFile.querySelectorAll('.file-loc')) {
-        //     loc.addEventListener('mouseup', function () {
-        //         searchField.value = '';
-        //         activeFilters = [{ type: "location", value: loc.innerHTML.toLowerCase() }];
-        //         filterFiles();
-        //     })
-        // }
-        resultBox.appendChild(curFile)
-    }
-    if (fileArray.length == 1) {
-        resultCount.textContent = `${fileArray.length} result`
-    } else {
-        resultCount.textContent = `${fileArray.length} results`
-    }
-}
+    curFile.innerHTML = `
+      <img class="search-thumb" src="${file.image}" alt="${file.name}" />
+      <div>
+        <div class="file-name">
+          <a href="${file.link}" target="_blank" rel="noopener noreferrer">${file.name}</a>
+        </div>
+        <div class="file-data">
+          <span class="file-author">${file.author}</span> |
+          <span class="file-loc">${file.location}</span> |
+          <span class="file-age">${file.year}</span>
+        </div>
+        <div class="file-tags">
+          ${file.tags
+            .map((tag) => `<span class="file-tag" title="View all ${tag} files">${tag}</span>`)
+            .join("")}
+        </div>
+        <div class="file-desc">${file.description}</div>
+        <div class="file-src">Source: <em>${file.source}</em></div>
+      </div>
+    `;
 
-// function searchFiles(fileArray, searchTerm) {
-//     const searchTerms = searchTerm.trim().split(/\s+/);
-//     curFiles = fileArray.filter(file => searchTerms.every(term =>
-//         file.name.toLowerCase().includes(term.toLowerCase()) ||
-//         file.tags.join(',').toLowerCase().includes(term.toLowerCase()) ||
-//         file.author.toLowerCase().includes(term.toLowerCase()) ||
-//         file.description.toLowerCase().includes(term.toLowerCase()) ||
-//         file.year.includes(term) ||
-//         file.location.toLowerCase().includes(term.toLowerCase()) ||
-//         file.source.toLowerCase().includes(term.toLowerCase())
-//     ));
-//     locationDrop.selectedIndex = 0;
-//     activeFilters = [];
-//     renderSelectedFilters();
-//     return curFiles;
-// }
-
-// function filterFiles() {
-//     let fileList = files;
-
-//     for (const filter of activeFilters) {
-//         switch (filter.type) {
-//             case "tag":
-//                 fileList = fileList.filter(file => file.tags.includes(filter.value));
-//                 break;
-//             case "location":
-//                 fileList = fileList.filter(file => file.location.toLowerCase().includes(filter.value));
-//                 break;
-//             default:
-//                 break;
-//         }
-//     }
-
-//     curFiles = fileList;
-//     renderFiles(curFiles);
-//     renderSelectedFilters();
-// }
-
-function updateResults() {
-    let fileList = files;
-
-    // Search
-    const searchTerm = searchField.value.trim();
-
-    if (searchTerm !== "") {
-        const searchTerms = searchTerm.split(/\s+/);
-
-        // fileList = fileList.filter(file =>
-        //     searchTerms.every(term =>
-        //         file.name.toLowerCase().includes(term.toLowerCase()) ||
-        //         file.tags.join(",").toLowerCase().includes(term.toLowerCase()) ||
-        //         file.author.toLowerCase().includes(term.toLowerCase()) ||
-        //         file.description.toLowerCase().includes(term.toLowerCase()) ||
-        //         file.year.includes(term) ||
-        //         file.location.toLowerCase().includes(term.toLowerCase()) ||
-        //         file.source.toLowerCase().includes(term.toLowerCase())
-        //     )
-        // );
-
-        fileList = fileList.filter(file =>
-            searchTerms.every(term =>
-                file.searchText.includes(normalizeText(term))
-            )
-        );
+    for (const tagEl of curFile.querySelectorAll(".file-tag")) {
+      tagEl.addEventListener("click", () => {
+        if (searchField) searchField.value = "";
+        syncUrlQuery("");
+        activeFilters = [{ type: "tag", value: tagEl.textContent.trim() }];
+        updateResults();
+      });
     }
 
-    // Filters
-    for (const filter of activeFilters) {
-        switch (filter.type) {
-            case "tag":
-                fileList = fileList.filter(file =>
-                    file.tags.includes(filter.value)
-                );
-                break;
+    resultBox.appendChild(curFile);
+  }
 
-            case "location":
-                fileList = fileList.filter(file =>
-                    file.locationTag.toLowerCase().includes(filter.value)
-                );
-                break;
-        }
-    }
-
-    curFiles = fileList;
-
-    renderFiles(curFiles);
-    renderSelectedFilters();
-    updateTagButtons();
-}
-
-function sortFiles(fileArray, type, desc) {
-    let fileList;
-    switch (type) {
-        case "name":
-            if (desc) {
-                fileList = fileArray.sort((a, b) => b.name.localeCompare(a.name));
-            } else {
-                fileList = fileArray.sort((a, b) => a.name.localeCompare(b.name));
-            }
-            break;
-        case "year":
-            fileList = fileArray.sort((a, b) => {
-                const aIsNum = !isNaN(new Date(a.year));
-                const bIsNum = !isNaN(new Date(b.year));
-                if (aIsNum && bIsNum) return (desc ? new Date(b.year) - new Date(a.year) : new Date(a.year) - new Date(b.year));
-                if (aIsNum && !bIsNum) return -1;
-                if (!aIsNum && bIsNum) return 1;
-                return 0;
-            });
-            break;
-        default:
-            return;
-    }
-    curFiles = fileList;
-    renderFiles(curFiles);
+  if (resultCount) {
+    resultCount.textContent =
+      fileArray.length === 1 ? "1 result" : `${fileArray.length} results`;
+  }
 }
 
 function renderSelectedFilters() {
-    selectedTags.replaceChildren();
-    if (activeFilters.length > 0) {
-        selectedTags.className = "open";
-    } else {
-        selectedTags.className = "";
-    }
+  if (!selectedTags) return;
+  selectedTags.replaceChildren();
+  selectedTags.className = activeFilters.length > 0 ? "open" : "";
 
-    for (const filter of activeFilters) {
-        switch (filter.type) {
-            case "tag":
-                const curTag = document.createElement('span');
-                curTag.className = "file-tag";
-                curTag.innerHTML = filter.value;
-                curTag.addEventListener('mouseup', () => {
-                    activeFilters = activeFilters.filter(f => f.type !== "tag" || f.value !== filter.value);
-                    updateResults();
-                });
-                selectedTags.appendChild(curTag);
-                break;
-            // case "location":
-            //     const curLoc = document.createElement('span');
-            //     curLoc.className = "file-loc";
-            //     curLoc.innerHTML = filter.value;
-            //     curLoc.addEventListener('mouseup', () => {
-            //         activeFilters = activeFilters.filter(f => f.type !== "location" || f.value !== filter.value);
-            //         renderSelectedFilters();
-            //         filterFiles();
-            //     });
-            //     selectedTags.appendChild(curLoc);
-            //     break;
-            default:
-                break;
-        }
-    }
+  for (const filter of activeFilters) {
+    if (filter.type !== "tag") continue;
+    const curTag = document.createElement("span");
+    curTag.className = "file-tag";
+    curTag.textContent = filter.value;
+    curTag.addEventListener("click", () => {
+      activeFilters = activeFilters.filter(
+        (f) => f.type !== "tag" || f.value !== filter.value
+      );
+      updateResults();
+    });
+    selectedTags.appendChild(curTag);
+  }
 }
 
-searchField.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-        event.preventDefault();
-        // searchFiles(files, searchField.value);
-        // renderFiles(curFiles);
-        activeFilters = [];
-        updateResults();
+function updateResults() {
+  let fileList = [...files];
+  const searchTerm = (searchField?.value || "").trim();
+
+  if (searchTerm !== "") {
+    const terms = searchTerm.split(/\s+/).map(normalizeText);
+    fileList = fileList.filter((file) =>
+      terms.every((term) => file.searchText.includes(term))
+    );
+  }
+
+  for (const filter of activeFilters) {
+    if (filter.type === "tag") {
+      fileList = fileList.filter((file) => file.tags.includes(filter.value));
+    } else if (filter.type === "location") {
+      fileList = fileList.filter((file) =>
+        normalizeText(file.locationTag).includes(normalizeText(filter.value))
+      );
     }
+  }
+
+  curFiles = sortFileList(fileList, currentSort);
+  renderFiles(curFiles);
+  renderSelectedFilters();
+  updateTagButtons();
+}
+
+searchField?.addEventListener("input", () => {
+  syncUrlQuery(searchField.value);
+  updateResults();
 });
 
-sortNameAsc.addEventListener('click', function () {
-    currentSort = "name-asc";
-    updateSortButtons();
-    sortFiles(curFiles, "name", false);
-})
-sortNameDesc.addEventListener('click', function () {
-    currentSort = "name-desc";
-    updateSortButtons();
-    sortFiles(curFiles, "name", true);
-})
-sortYearAsc.addEventListener('click', function () {
-    currentSort = "year-asc";
-    updateSortButtons();
-    sortFiles(curFiles, "year", false);
-})
-sortYearDesc.addEventListener('click', function () {
-    currentSort = "year-desc";
-    updateSortButtons();
-    sortFiles(curFiles, "year", true);
-})
+searchField?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    activeFilters = [];
+    if (locationDrop) locationDrop.value = "";
+    syncUrlQuery(searchField.value);
+    updateResults();
+  }
+});
 
-const tagFilters = document.getElementById("tag-filters");
+sortNameAsc?.addEventListener("click", () => {
+  currentSort = "name-asc";
+  updateSortButtons();
+  updateResults();
+});
+sortNameDesc?.addEventListener("click", () => {
+  currentSort = "name-desc";
+  updateSortButtons();
+  updateResults();
+});
+sortYearAsc?.addEventListener("click", () => {
+  currentSort = "year-asc";
+  updateSortButtons();
+  updateResults();
+});
+sortYearDesc?.addEventListener("click", () => {
+  currentSort = "year-desc";
+  updateSortButtons();
+  updateResults();
+});
 
-let allTags = [];
+const allTags = [];
 for (const file of files) {
-    for (const tag of file.tags) {
-        if (!allTags.includes(tag)) {
-            allTags.push(tag);
-        }
-    }
+  for (const tag of file.tags) {
+    if (!allTags.includes(tag)) allTags.push(tag);
+  }
 }
 
 const tagButtons = {};
-
 for (const tag of allTags) {
-    const curTag = document.createElement('div');
-    curTag.className = "file-tag";
-    curTag.innerHTML = tag;
-    curTag.addEventListener('mouseup', function () {
-        const index = activeFilters.findIndex(
-            f => f.type === "tag" && f.value === tag
-        );
-        if (index === -1) {
-            activeFilters.push({
-                type: "tag",
-                value: tag
-            });
-        } else {
-            activeFilters.splice(index, 1);
-        }
-        updateResults();
-    })
-    tagFilters.appendChild(curTag);
-    tagButtons[tag] = curTag;
-}
-
-const allLocs = {};
-for (const file of files) {
-    if (file.locationTag in allLocs) {
-        allLocs[file.locationTag] = allLocs[file.locationTag] + 1;
-
+  const curTag = document.createElement("div");
+  curTag.className = "file-tag";
+  curTag.textContent = tag;
+  curTag.addEventListener("click", () => {
+    const index = activeFilters.findIndex(
+      (f) => f.type === "tag" && f.value === tag
+    );
+    if (index === -1) {
+      activeFilters.push({ type: "tag", value: tag });
     } else {
-        allLocs[file.locationTag] = 1;
-    }
-}
-
-for (const item of Object.keys(allLocs)) {
-    // if (allLocs[item] > 1) {
-    const newOption = document.createElement('option');
-    newOption.value = item.toLowerCase();
-    newOption.text = item;
-    locationDrop.appendChild(newOption);
-    // }
-};
-
-locationDrop.addEventListener('change', (event) => {
-    const selectedValue = event.target.value;
-    activeFilters = activeFilters.filter(f => f.type !== "location");
-    if (!activeFilters.some(f => f.type === "location" && f.value === selectedValue)) {
-        activeFilters.push({ type: "location", value: selectedValue });
+      activeFilters.splice(index, 1);
     }
     updateResults();
+  });
+  tagFilters?.appendChild(curTag);
+  tagButtons[tag] = curTag;
+}
+
+const uniqueLocs = [...new Set(files.map((file) => file.locationTag).filter(Boolean))];
+for (const loc of uniqueLocs) {
+  const option = document.createElement("option");
+  option.value = loc.toLowerCase();
+  option.textContent = loc;
+  locationDrop?.appendChild(option);
+}
+
+locationDrop?.addEventListener("change", (event) => {
+  const selectedValue = event.target.value;
+  activeFilters = activeFilters.filter((f) => f.type !== "location");
+  if (selectedValue) {
+    activeFilters.push({ type: "location", value: selectedValue });
+  }
+  updateResults();
 });
 
+// Hydrate search bar from ?q= when arriving from a codex hotspot
+const initialParams = new URLSearchParams(window.location.search);
+const initialQuery = initialParams.get("q");
+if (initialQuery && searchField) {
+  searchField.value = initialQuery;
+  activeFilters = [];
+  if (locationDrop) locationDrop.value = "";
+}
+
+updateSortButtons();
 updateResults();
-sortFiles(files, "name", false);

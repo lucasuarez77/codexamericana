@@ -10,6 +10,26 @@
     return document.querySelector(selector);
   }
 
+function extractSearchQueryFromSrc(imgSrc) {
+    if (!imgSrc) return "";
+    try {
+      const url = new URL(imgSrc, window.location.href);
+      const rawName = url.pathname.split("/").pop() || "";
+      const decoded = decodeURIComponent(rawName);
+      return decoded.replace(/\.[^.]+$/, "").trim();
+    } catch {
+      return imgSrc.split("/").pop()?.replace(/\.[^.]+$/, "").trim() || "";
+    }
+  }
+
+  function buildArchiveSearchUrl(query) {
+    const url = new URL(ARCHIVE_SEARCH_URL, window.location.href);
+    if (query) {
+      url.searchParams.set("q", query);
+    }
+    return url.toString();
+  }
+
   function buildFallbackEntries() {
     const entries = [];
     for (let page = 1; page <= TOTAL_PAGES; page++) {
