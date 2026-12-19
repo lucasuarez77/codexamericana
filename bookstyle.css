@@ -185,3 +185,7 @@ main#codex-main {
     font-size: 30px;
   }
 }
+
+body.bfcache-restoring .annotation-popup {
+  display: none !important;
+}
