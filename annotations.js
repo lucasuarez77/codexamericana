@@ -237,5 +237,37 @@
     window.addEventListener("scroll", repositionVisible, { passive: true });
   }
 
+const hideAllPopups = () => {
+  items.forEach((item) => item.hidePopup());
+};
+
+window.addEventListener("pagehide", hideAllPopups);
+window.addEventListener("pageshow", (event) => {
+  hideAllPopups();
+  if (event.persisted) {
+    // Blur any focused hotspot so :focus-visible / focus popups don't re-trigger
+    if (document.activeElement?.classList?.contains("annotation-hotspot")) {
+      document.activeElement.blur();
+    }
+  }
+});
+  
+let suppressHoverUntil = 0;
+
+const showPopup = () => {
+  if (Date.now() < suppressHoverUntil) return;
+  if (document.body.classList.contains("is-page-turning")) return;
+  popup.classList.add("is-visible");
+  positionPopupAboveHotspot(hotspot, popup);
+};
+
+window.addEventListener("pageshow", (event) => {
+  suppressHoverUntil = Date.now() + 250;
+  hideAllPopups();
+  if (event.persisted && document.activeElement?.classList?.contains("annotation-hotspot")) {
+    document.activeElement.blur();
+  }
+});
+
   initAnnotations();
 })();
